@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes Workspace</title>
+  <style>
+    :root {
+      --accent: #00cfff;
+      --bg: #000000;
+      --panel: #050505;
+      --border: #1aa3c8;
+      --glow-soft: 0 0 6px rgba(0,207,255,0.6);
+    }* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--accent);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.app {
+  width: 96%;
+  max-width: 1100px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--glow-soft);
+  padding: 18px;
+}
+
+/* Top bar – office like */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin: 0;
+  color: #e6faff;
+}
+
+.date-now {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* Editor section */
+.editor {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+textarea {
+  width: 100%;
+  height: 140px;
+  background: #000;
+  color: #e6faff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 15px;
+  resize: none;
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+input[type="file"] {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+button {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+}
+
+button:hover {
+  background: var(--accent);
+  color: #000;
+}
+
+/* Notes timeline */
+.timeline {
+  margin-top: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.day-group {
+  border-left: 2px solid var(--border);
+  padding-left: 14px;
+}
+
+.day-title {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #bfefff;
+}
+
+.note {
+  background: #020202;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.note p {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #e6faff;
+}
+
+.note img {
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.meta {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-top: 6px;
+}
+
+.delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 11px;
+  border: none;
+  background: transparent;
+  color: #ff5f5f;
+  cursor: pointer;
+}
+
+  </style>
+</head>
+<body>
+  <div class="app"><div class="topbar">
+  <h1>Notes Workspace</h1>
+  <div class="date-now" id="now"></div>
+</div>
+
+<div class="editor">
+  <textarea id="noteText" placeholder="Type notes like MS Word…"></textarea>
+  <div class="tools">
+    <input type="file" id="imageInput" accept="image/*" />
+    <button onclick="saveNote()">Save</button>
+  </div>
+</div>
+
+<div class="timeline" id="timeline"></div>
+
+  </div>  <script>
+    const timeline = document.getElementById('timeline');
+    const nowEl = document.getElementById('now');
+
+    const today = new Date();
+    nowEl.textContent = today.toDateString();
+
+    function saveNote() {
+      const text = document.getElementById('noteText').value.trim();
+      const imageInput = document.getElementById('imageInput');
+      if (!text && !imageInput.files.length) return;
+
+      const date = new Date();
+      const dayKey = date.toDateString();
+
+      let dayGroup = document.querySelector(`[data-day="${dayKey}"]`);
+      if (!dayGroup) {
+        dayGroup = document.createElement('div');
+        dayGroup.className = 'day-group';
+        dayGroup.dataset.day = dayKey;
+        dayGroup.innerHTML = `<div class="day-title">${dayKey}</div>`;
+        timeline.prepend(dayGroup);
+      }
+
+      const note = document.createElement('div');
+      note.className = 'note';
+
+      if (text) {
+        const p = document.createElement('p');
+        p.textContent = text;
+        note.appendChild(p);
+      }
+
+      if (imageInput.files.length) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(imageInput.files[0]);
+        note.appendChild(img);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = date.toLocaleTimeString();
+      note.appendChild(meta);
+
+      const del = document.createElement('button');
+      del.className = 'delete';
+      del.textContent = 'Delete';
+      del.onclick = () => note.remove();
+      note.appendChild(del);
+
+      dayGroup.appendChild(note);
+
+      document.getElementById('noteText').value = '';
+      imageInput.value = '';
+    }
+  </script></body>
+</html>
